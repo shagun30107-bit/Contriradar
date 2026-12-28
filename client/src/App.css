@@ -263,3 +263,133 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Top Navbar */
+.navbar {
+  background-color: rgba(11, 17, 32, 0.9);
+  border-bottom: 1px solid #1e293b;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(8px);
+}
+
+.nav-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0.9rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-brand {
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.nav-link {
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #38bdf8;
+}
+
+/* Starter Guide page */
+.guide-section {
+  margin-top: 2.25rem;
+}
+
+.section-heading {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  color: #f8fafc;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.guide-card,
+.truth-card {
+  background-color: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  padding: 1.25rem;
+}
+
+.step-number {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.12);
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  margin-bottom: 0.65rem;
+}
+
+.guide-card h3,
+.truth-card h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+.truths-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.truth-card {
+  border-left: 3px solid #fbbf24;
+}
+
+.guide-cta {
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  background-color: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.guide-cta p {
+  margin: 0;
+  color: #cbd5e1;
+}
+
+.cta-btn {
+  padding: 0.6rem 1.15rem;
+  border-radius: 10px;
+  background-color: #38bdf8;
+  color: #0b1120;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.cta-btn:hover {
+  opacity: 0.9;
+}
