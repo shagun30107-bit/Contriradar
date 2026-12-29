@@ -41,9 +41,11 @@ function ProjectRow({ project }) {
 
         <div className="metrics">
           <span>
-            Avg PR merge:{' '}
+            Median PR merge:{' '}
             <strong>
-              {project.avgMergeDays !== null ? `${project.avgMergeDays}d` : 'N/A'}
+              {project.medianMergeDays !== null
+                ? `${project.medianMergeDays}d`
+                : 'N/A'}
             </strong>
           </span>
           <a

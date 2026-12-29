@@ -50,17 +50,25 @@ function buildWeeklyActivity(mergedPRs) {
   return buckets
 }
 
-function computeAvgMergeDays(mergedPRs) {
+function computeMedianMergeDays(mergedPRs) {
   if (mergedPRs.length === 0) return null
 
   const msPerDay = 1000 * 60 * 60 * 24
-  const totalDays = mergedPRs.reduce((sum, pr) => {
-    const created = new Date(pr.created_at).getTime()
-    const merged = new Date(pr.merged_at).getTime()
-    return sum + (merged - created) / msPerDay
-  }, 0)
+  const durations = mergedPRs
+    .map((pr) => {
+      const created = new Date(pr.created_at).getTime()
+      const merged = new Date(pr.merged_at).getTime()
+      return (merged - created) / msPerDay
+    })
+    .sort((a, b) => a - b)
 
-  return Number((totalDays / mergedPRs.length).toFixed(1))
+  const mid = Math.floor(durations.length / 2)
+  const median =
+    durations.length % 2 === 0
+      ? (durations[mid - 1] + durations[mid]) / 2
+      : durations[mid]
+
+  return Number(median.toFixed(1))
 }
 
 function computeStatus(recentMergedCount) {
@@ -91,7 +99,7 @@ export async function fetchOrgActivity(orgHandle) {
   const projects = await Promise.all(
     topRepos.map(async (repo) => {
       const pulls = await githubFetch(
-        `/repos/${repo.full_name}/pulls?state=closed&sort=updated&direction=desc&per_page=30`
+        `/repos/${repo.full_name}/pulls?state=closed&sort=updated&direction=desc&per_page=100`
       )
 
       const mergedPRs = pulls.filter((pr) => Boolean(pr.merged_at))
@@ -112,7 +120,7 @@ export async function fetchOrgActivity(orgHandle) {
         pushedAt: repo.pushed_at,
         goodFirstIssuesUrl: `${repo.html_url}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22`,
         status: computeStatus(totalLast6Weeks),
-        avgMergeDays: computeAvgMergeDays(mergedPRs),
+        medianMergeDays: computeMedianMergeDays(mergedPRs),
         weeklyActivity,
       }
     })
