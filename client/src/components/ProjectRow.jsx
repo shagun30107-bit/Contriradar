@@ -8,7 +8,11 @@ import {
 
 function ProjectRow({ project }) {
   const statusClass =
-    project.status === 'Very Active' ? 'badge-high' : 'badge-medium'
+    project.status === 'Very Active'
+      ? 'badge-high'
+      : project.status === 'Active'
+        ? 'badge-medium'
+        : 'badge-low'
 
   return (
     <article className="project-row">
@@ -30,20 +34,26 @@ function ProjectRow({ project }) {
         <p className="summary">{project.description}</p>
 
         <div className="tags">
-          {project.years.map((year) => (
-            <span key={year} className="year-tag">
-              GSoC {year}
-            </span>
-          ))}
+          {project.language && <span className="tag">{project.language}</span>}
+          <span className="meta-pill">★ {project.stars.toLocaleString()}</span>
+          <span className="meta-pill">{project.openIssues} open issues</span>
         </div>
 
         <div className="metrics">
           <span>
-            Good first issues: <strong>{project.goodFirstIssues}</strong>
+            Avg PR merge:{' '}
+            <strong>
+              {project.avgMergeDays !== null ? `${project.avgMergeDays}d` : 'N/A'}
+            </strong>
           </span>
-          <span>
-            Avg PR merge: <strong>{project.avgMergeDays}d</strong>
-          </span>
+          <a
+            href={project.goodFirstIssuesUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="gfi-link"
+          >
+            Good first issues ↗
+          </a>
         </div>
       </div>
 

@@ -15,12 +15,9 @@ function HomePage() {
       <header className="header">
         <h1>ContriRadar</h1>
         <p className="subtitle">
-          Pick your tech stack, open an organization, and inspect its projects
-          and live activity year-wise before you start contributing.
+          Filter open-source organizations by tech stack, then check their most
+          active repositories and real GitHub PR momentum before contributing.
         </p>
-        <span className="note">
-          Preview data — live GitHub API stats coming in Phase 2!
-        </span>
       </header>
 
       <section className="filters">
@@ -37,32 +34,26 @@ function HomePage() {
       </section>
 
       <section className="org-grid">
-        {filteredOrgs.map((org) => {
-          const statusClass =
-            org.status === 'Very Active' ? 'badge-high' : 'badge-medium'
+        {filteredOrgs.map((org) => (
+          <article key={org.id} className="org-summary-card">
+            <div className="card-top">
+              <Link to={`/org/${org.slug}`} className="org-title-link">
+                <h2>{org.name}</h2>
+              </Link>
+            </div>
 
-          return (
-            <article key={org.id} className="org-summary-card">
-              <div className="card-top">
-                <Link to={`/org/${org.slug}`} className="org-title-link">
-                  <h2>{org.name}</h2>
-                </Link>
-                <span className={`status-badge ${statusClass}`}>
-                  {org.status}
+            <p className="summary">{org.summary}</p>
+
+            <div className="tags">
+              {org.tech.map((t) => (
+                <span key={t} className="tag">
+                  {t}
                 </span>
-              </div>
+              ))}
+            </div>
 
-              <p className="summary">{org.summary}</p>
-
-              <div className="tags">
-                {org.tech.map((t) => (
-                  <span key={t} className="tag">
-                    {t}
-                  </span>
-                ))}
-              </div>
-
-              <div className="card-footer">
+            <div className="card-footer">
+              <div className="ext-links">
                 <a
                   href={org.githubUrl}
                   target="_blank"
@@ -71,14 +62,21 @@ function HomePage() {
                 >
                   GitHub ↗
                 </a>
-                <Link to={`/org/${org.slug}`} className="view-projects-link">
-                  {org.projects.length}{' '}
-                  {org.projects.length === 1 ? 'project' : 'projects'} →
-                </Link>
+                <a
+                  href={org.websiteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="github-link"
+                >
+                  Website ↗
+                </a>
               </div>
-            </article>
-          )
-        })}
+              <Link to={`/org/${org.slug}`} className="view-projects-link">
+                Live Activity →
+              </Link>
+            </div>
+          </article>
+        ))}
       </section>
     </main>
   )

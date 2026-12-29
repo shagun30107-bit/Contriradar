@@ -393,3 +393,55 @@
 .cta-btn:hover {
   opacity: 0.9;
 }
+
+.ext-links {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.badge-low {
+  color: #94a3b8;
+  background-color: rgba(148, 163, 184, 0.14);
+}
+
+.meta-pill {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  background-color: #1e293b;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+}
+
+.live-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #34d399;
+  background-color: rgba(52, 211, 153, 0.12);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.gfi-link {
+  color: #38bdf8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.gfi-link:hover {
+  text-decoration: underline;
+}
+
+.state-box {
+  padding: 1.5rem;
+  border-radius: 12px;
+  background-color: #111827;
+  border: 1px solid #1f2937;
+  color: #94a3b8;
+}
+
+.error-box {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.4);
+  background-color: rgba(127, 29, 29, 0.2);
+}
