@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { SAMPLE_ORGS } from '../data/sampleOrgs'
 import ProjectRow from '../components/ProjectRow'
 
-const API_BASE = 'http://localhost:5000'
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 
 function OrgDetailPage() {
   const { slug } = useParams()
