@@ -1,6 +1,7 @@
+import { pool } from '../db.js'
+
 const GITHUB_API = 'https://api.github.com'
 const CACHE_TTL_MS = 15 * 60 * 1000 // 15 minutes
-const cache = new Map()
 
 function getHeaders() {
   const headers = {
@@ -8,8 +9,6 @@ function getHeaders() {
     'User-Agent': 'ContriRadar-App',
   }
 
-  // Optional: if you add GITHUB_TOKEN in server/.env later,
-  // your limit jumps from 60 to 5,000 requests/hour automatically!
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
   }
@@ -33,7 +32,6 @@ function buildWeeklyActivity(mergedPRs) {
   const now = Date.now()
   const msPerDay = 1000 * 60 * 60 * 24
 
-  // W1 = oldest week (35–42 days ago), W6 = last 7 days
   const buckets = Array.from({ length: 6 }, (_, i) => ({
     week: `W${i + 1}`,
     prsMerged: 0,
@@ -79,23 +77,29 @@ function computeStatus(recentMergedCount) {
 
 export async function fetchOrgActivity(orgHandle) {
   const key = orgHandle.toLowerCase()
-  const existing = cache.get(key)
 
-  if (existing && existing.expiresAt > Date.now()) {
-    return { cached: true, ...existing.data }
+  // 1. Check PostgreSQL cache first
+  const cachedResult = await pool.query(
+    `SELECT payload, expires_at FROM org_activity_cache WHERE org_handle = $1`,
+    [key]
+  )
+
+  if (
+    cachedResult.rows.length > 0 &&
+    new Date(cachedResult.rows[0].expires_at) > new Date()
+  ) {
+    return { cached: true, ...cachedResult.rows[0].payload }
   }
 
-  // 1. Grab the 10 most recently pushed repos for this org
+  // 2. Cache miss or expired → fetch fresh data from GitHub API
   const repos = await githubFetch(
     `/orgs/${orgHandle}/repos?sort=pushed&direction=desc&per_page=10`
   )
 
-  // Skip archived and forked repos, keep top 3 active ones
   const topRepos = repos
     .filter((repo) => !repo.archived && !repo.fork)
     .slice(0, 3)
 
-  // 2. Fetch recently closed PRs for those 3 repos in parallel
   const projects = await Promise.all(
     topRepos.map(async (repo) => {
       const pulls = await githubFetch(
@@ -132,10 +136,19 @@ export async function fetchOrgActivity(orgHandle) {
     projects,
   }
 
-  cache.set(key, {
-    data,
-    expiresAt: Date.now() + CACHE_TTL_MS,
-  })
+  const expiresAt = new Date(Date.now() + CACHE_TTL_MS)
+
+  // 3. Save (UPSERT) into PostgreSQL so it survives server restarts!
+  await pool.query(
+    `INSERT INTO org_activity_cache (org_handle, payload, fetched_at, expires_at)
+     VALUES ($1, $2, NOW(), $3)
+     ON CONFLICT (org_handle)
+     DO UPDATE SET
+       payload = EXCLUDED.payload,
+       fetched_at = NOW(),
+       expires_at = EXCLUDED.expires_at`,
+    [key, data, expiresAt]
+  )
 
   return { cached: false, ...data }
 }
