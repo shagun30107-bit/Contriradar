@@ -9,6 +9,9 @@ function Navbar() {
         </Link>
 
         <div className="nav-links">
+          <NavLink to="/lounge" className="nav-link">
+            Lounge
+          </NavLink>
           <NavLink to="/" end className="nav-link">
             Radar
           </NavLink>
